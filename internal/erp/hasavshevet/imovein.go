@@ -241,6 +241,7 @@ type stockMove struct {
 	Price       string // originalPrice (line24)
 	DiscountPrc string
 	Unit        string
+	Comment     string // line note (line56 / הערה נוספת בתנועה 1 → StockMoves.ExtraText1)
 }
 
 // generateDOC generates the IMOVEIN.doc binary content (Windows-1255 encoded).
@@ -317,7 +318,7 @@ func buildDOCRecord(h stockHeader, m stockMove) []byte {
 	buf.Write(w("", f["line53"]))
 	buf.Write(w("", f["line54"]))
 	buf.Write(w("", f["line55"]))
-	buf.Write(w("", f["line56"]))
+	buf.Write(w(m.Comment, f["line56"])) // הערה נוספת בתנועה 1 → StockMoves.ExtraText1
 	buf.Write(w("", f["line57"]))
 	buf.Write(w("", f["line58"]))
 	buf.Write(w("", f["line59"]))

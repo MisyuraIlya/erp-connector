@@ -115,23 +115,7 @@ func NewSendOrderHandler(queue *hasavshevet.OrderQueue) http.HandlerFunc {
 		}
 
 		// Map DTO → internal request
-		details := make([]hasavshevet.OrderLineItem, 0, len(req.Details))
-		for _, d := range req.Details {
-			var packs float64
-			if d.Packs != nil {
-				packs = *d.Packs
-			}
-			details = append(details, hasavshevet.OrderLineItem{
-				Title:         d.Title,
-				SKU:           d.SKU,
-				Quantity:      *d.Quantity,
-				Packs:         packs,
-				OriginalPrice: *d.OriginalPrice,
-				SinglePrice:   *d.SinglePrice,
-				TotalPrice:    *d.TotalPrice,
-				Discount:      *d.Discount,
-			})
-		}
+		details := toOrderLineItems(req.Details)
 
 		orderReq := hasavshevet.OrderRequest{
 			DocumentType:  req.DocumentType,
@@ -195,4 +179,28 @@ func itoa(n int) string {
 		buf[pos] = '-'
 	}
 	return string(buf[pos:])
+}
+
+// toOrderLineItems maps validated DTO lines to internal order lines.
+// Callers must have checked the required pointer fields are non-nil.
+func toOrderLineItems(lines []dto.SendOrderLineItem) []hasavshevet.OrderLineItem {
+	details := make([]hasavshevet.OrderLineItem, 0, len(lines))
+	for _, d := range lines {
+		var packs float64
+		if d.Packs != nil {
+			packs = *d.Packs
+		}
+		details = append(details, hasavshevet.OrderLineItem{
+			Title:         d.Title,
+			SKU:           d.SKU,
+			Quantity:      *d.Quantity,
+			Packs:         packs,
+			OriginalPrice: *d.OriginalPrice,
+			SinglePrice:   *d.SinglePrice,
+			TotalPrice:    *d.TotalPrice,
+			Discount:      *d.Discount,
+			Comment:       d.Comment,
+		})
+	}
+	return details
 }

@@ -75,6 +75,9 @@ HTTP POST /api/sendOrder
 | line22   | ItemKey / SKU      | 20    | **Required**                          |
 | line23   | Quantity           | 10    | **Required, must not be zero**        |
 | line24   | Price              | 10    | originalPrice from request            |
+| line33   | Packs (אריזות)     | 10    | `details[].packs`; blank when omitted or 0 |
+| line37   | Remarks (הערות)    | 250   | top-level `comment`                   |
+| line56   | Line note (הערה נוספת בתנועה 1) | 50 | `details[].comment` → `StockMoves.ExtraText1`; single quotes removed, newlines → `". "`, cut to 50 chars; blank when omitted |
 | line63   | (unused)           | 0     | Skipped per Hasavshevet docs          |
 | line87   | Allocation number  | 250   | Written as empty; Hasavshevet fills   |
 

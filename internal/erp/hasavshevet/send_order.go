@@ -41,6 +41,7 @@ type OrderLineItem struct {
 	SinglePrice   float64
 	TotalPrice    float64
 	Discount      float64
+	Comment       string // line note → IMOVEIN line56 (הערה נוספת בתנועה 1)
 }
 
 // OrderResult is returned by ProcessOrder on success.
@@ -300,6 +301,9 @@ func buildIMOVEIN(orderNum int64, account accountInfo, req OrderRequest, rate fl
 			Price:       fmt.Sprintf("%.2f", d.OriginalPrice),
 			DiscountPrc: fmt.Sprintf("%.2f", d.Discount),
 			Unit:        "יח'",
+			// Line note (line56): cleaned like the header remarks because MLAYIN
+			// quotes it into SQL; padW1255 cuts it to the field's 50 chars.
+			Comment: sanitizeField(d.Comment),
 		})
 	}
 

@@ -3,6 +3,7 @@ package hasavshevet
 import (
 	"bytes"
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -127,6 +128,53 @@ func TestBuildDOCRecord_Line33Packs(t *testing.T) {
 	blank := string(noPacks[offset : offset+width])
 	if blank != string(padW1255("", width)) {
 		t.Errorf("line33 without packs = %q, want all spaces", blank)
+	}
+}
+
+// lineOffset returns the 0-based byte offset of lineN within a DOC record
+// (sum of field widths line2..line(N-1), which are written before it).
+func lineOffset(n int) int {
+	offset := 0
+	for i := 2; i < n; i++ {
+		offset += imoveInFieldLengths[fmt.Sprintf("line%d", i)]
+	}
+	return offset
+}
+
+// TestBuildDOCRecord_Line56Comment verifies the line comment lands in line56
+// (הערה נוספת בתנועה 1 → StockMoves.ExtraText1), is cut to the field's 50 chars,
+// and that an empty comment leaves the field blank (legacy behaviour).
+func TestBuildDOCRecord_Line56Comment(t *testing.T) {
+	hdr := stockHeader{
+		MyID: 1, DocumentID: 30, WareHouse: 1, ShortDate: "01/01/2026",
+		VatPrc: "18.00", DiscountPrcR: "0.00", Copies: "1", Rate: "1.0000",
+	}
+	offset := lineOffset(56)
+	width := imoveInFieldLengths["line56"]
+	move := func(comment string) stockMove {
+		return stockMove{
+			ItemKey: "1298", ItemName: "X", Quantity: "11.00", Price: "51.00",
+			DiscountPrc: "0.00", Unit: "יח'", Comment: comment,
+		}
+	}
+
+	rec := buildDOCRecord(hdr, move("בלי בצל"))
+	if got, want := string(rec[offset:offset+width]), string(padW1255("בלי בצל", width)); got != want {
+		t.Errorf("line56 with comment = %q, want %q", got, want)
+	}
+
+	long := strings.Repeat("א", 60)
+	rec = buildDOCRecord(hdr, move(long))
+	if len(rec) != prmTotalRecordLength {
+		t.Errorf("record length with 60-char comment = %d, want %d", len(rec), prmTotalRecordLength)
+	}
+	if got, want := string(rec[offset:offset+width]), string(padW1255(strings.Repeat("א", 50), width)); got != want {
+		t.Errorf("line56 with 60-char comment = %q, want first 50 chars %q", got, want)
+	}
+
+	rec = buildDOCRecord(hdr, move(""))
+	if got := string(rec[offset : offset+width]); got != strings.Repeat(" ", width) {
+		t.Errorf("line56 without comment = %q, want all spaces", got)
 	}
 }
 

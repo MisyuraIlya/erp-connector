@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"erp-connector/internal/api/dto"
 	"erp-connector/internal/config"
 	"erp-connector/internal/erp/hasavshevet"
 )
@@ -153,6 +154,29 @@ func TestSendOrderHandler_AllDocumentTypes(t *testing.T) {
 				t.Errorf("documentType=%s: got %d, want 202", dt, w.Code)
 			}
 		})
+	}
+}
+
+// TestToOrderLineItems_CarriesComment verifies the per-line comment is passed
+// from the request DTO to the internal order line, and an omitted one is empty.
+func TestToOrderLineItems_CarriesComment(t *testing.T) {
+	line := func(comment string) dto.SendOrderLineItem {
+		return dto.SendOrderLineItem{
+			Title: "Item", SKU: "SKU-001", Quantity: ptr(2.0), OriginalPrice: ptr(75.0),
+			SinglePrice: ptr(75.0), TotalPrice: ptr(150.0), Discount: ptr(0.0), Comment: comment,
+		}
+	}
+
+	items := toOrderLineItems([]dto.SendOrderLineItem{line("בלי בצל"), line("")})
+
+	if len(items) != 2 {
+		t.Fatalf("items = %d, want 2", len(items))
+	}
+	if items[0].Comment != "בלי בצל" {
+		t.Errorf("items[0].Comment = %q, want %q", items[0].Comment, "בלי בצל")
+	}
+	if items[1].Comment != "" {
+		t.Errorf("items[1].Comment = %q, want empty", items[1].Comment)
 	}
 }
 

@@ -29,6 +29,10 @@ type SendOrderLineItem struct {
 	SinglePrice   *float64 `json:"singlePrice"`
 	TotalPrice    *float64 `json:"totalPrice"`
 	Discount      *float64 `json:"discount"`
+	// Comment is the line's free-text note → IMOVEIN line56 (הערה נוספת בתנועה 1,
+	// StockMoves.ExtraText1, 50 chars; longer text is cut). Optional: older callers
+	// omit it, in which case line56 stays blank (legacy behaviour).
+	Comment string `json:"comment"`
 }
 
 type SendOrderMeta struct {

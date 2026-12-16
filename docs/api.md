@@ -93,7 +93,9 @@ Request:
       "originalPrice": 75.0,
       "singlePrice": 75.0,
       "totalPrice": 150.0,
-      "discount": 0.0
+      "discount": 0.0,
+      "packs": 1.0,
+      "comment": "optional line note"
     }
   ]
 }
@@ -103,6 +105,10 @@ Notes:
 - `documentType`: `ORDER` | `QUOATE` | `RETURN`
 - `discount` and `total` are required even when `0`.
 - `quantity` must not be zero (Hasavshevet line23 mandatory field spec).
+- `details[].packs` (optional): number of packages → IMOVEIN line33 (אריזות).
+- `details[].comment` (optional): line note → IMOVEIN line56 (הערה נוספת בתנועה 1,
+  `StockMoves.ExtraText1`). The field holds 50 characters: longer text is cut, single
+  quotes are removed and newlines become `". "`. Omitted or empty leaves it blank.
 - Processing is **asynchronous**: API returns `202` immediately; IMOVEIN files are
   written and `has.exe` is invoked in a single background worker.
 
